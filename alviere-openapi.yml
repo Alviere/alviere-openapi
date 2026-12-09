@@ -1,6 +1,6 @@
 openapi: 3.0.2
 info:
-  version: '6.6.38'
+  version: '6.6.39'
   title: The HIVE APIs
   contact:
     email: support@alviere.com
@@ -4064,7 +4064,10 @@ paths:
   /transactions/{transaction_uuid}/reverse:
     post:
       summary: Reverse transaction
-      description: Trigger the reversal of a transaction. Only applicable to `SERVICE_FEE`, `CASHBACK`, `CARD_ISSUED_INITIAL` or `LOAD_FUNDS` with card transaction types
+      description: |
+        Reverses a `SERVICE_FEE`, `CASHBACK` or `CARD_ISSUED_INITIAL`, or refunds a card-funded `LOAD_FUNDS` or an `INSTANT_PAYMENT_REQUEST` back to the payer.
+
+        Refunds and `CASHBACK` reversals are accepted at any account or wallet status and can take the wallet balance negative; `SERVICE_FEE` and `CARD_ISSUED_INITIAL` reversals are rejected with `400` when the account or wallet is `DELETED`. A refund is rejected with `400` when the wallet has moved to another banking provider since the original transaction.
       parameters:
         - $ref: '#/components/parameters/Authorization'
         - $ref: '#/components/parameters/Version'
@@ -5320,7 +5323,7 @@ paths:
   /wallets/{wallet_uuid}/service-fees/{transaction_uuid}/reverse:
     post:
       summary: Create service fee reversal
-      description: Trigger the reversal of a service fee
+      description: Trigger the reversal of a service fee. Rejected with `400` when the account or wallet is `DELETED`.
       parameters:
         - in: header
           name: Authorization
@@ -6608,6 +6611,9 @@ paths:
                   properties:
                     shipping_method:
                       type: string
+                      description: |
+                        `EXPRESS_FEDEX` ships with the express service configured for the program, which may not be FedEx.
+                        Rejected with `400` when the program doesn't support express shipping for the card product.
                       example: DEFAULT
                       enum:
                         - DEFAULT
@@ -6623,7 +6629,9 @@ paths:
                       maxLength: 30
                     carrier_message:
                       type: string
-                      description: Message to be printed in the carrier
+                      description: |
+                        Message to be printed in the carrier. Accepted only when the program has carrier messages
+                        enabled for the card product; otherwise the request is rejected with `400` and `error_code` `510109`.
                       maxLength: 150
                       minLength: 1
                     line2_text:
@@ -7252,7 +7260,8 @@ paths:
         - Card issuance
       summary: Reissue/replace Card
       description: |
-        Reissue/replace a card
+        Reissue/replace a card. A replacement keeps the original card's carrier message only when the program has
+        carrier messages enabled for the card product.
       parameters:
         - $ref: '#/components/parameters/Authorization'
         - $ref: '#/components/parameters/Version'
@@ -7299,6 +7308,10 @@ paths:
                   properties:
                     shipping_method:
                       type: string
+                      description: |
+                        When omitted, the replacement keeps the original card's shipping method.
+                        `EXPRESS_FEDEX` ships with the express service configured for the program, which may not be FedEx.
+                        Rejected with `400` when the program doesn't support express shipping for the card product.
                       example: DEFAULT
                       enum:
                         - DEFAULT
@@ -7823,6 +7836,9 @@ paths:
                   properties:
                     shipping_method:
                       type: string
+                      description: |
+                        `EXPRESS_FEDEX` ships with the express service configured for the program, which may not be FedEx.
+                        Rejected with `400` when the program doesn't support express shipping for the card product.
                       example: DEFAULT
                       enum:
                         - DEFAULT
@@ -7838,7 +7854,9 @@ paths:
                       maxLength: 30
                     carrier_message:
                       type: string
-                      description: Message to be printed in the carrier
+                      description: |
+                        Message to be printed in the carrier. Accepted only when the program has carrier messages
+                        enabled for the card product; otherwise the request is rejected with `400` and `error_code` `510109`.
                       maxLength: 150
                       minLength: 1
                 metadata:
@@ -20224,7 +20242,7 @@ components:
 
             Two fields only. The program is taken from the authenticated SFTP credentials and
             never appears in the name. `{file_id}` is the client's identifier for the file —
-            opaque to Alviere, `[A-Za-z0-9-]`, unique per program and
+            opaque to Alviere, `[A-Za-z0-9_-]`, unique per program and
             instruction type for all time.
           example: CREATE_PAYMENT_20260706T150500Z.csv.pgp
         instruction_type:
