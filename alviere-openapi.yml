@@ -1,6 +1,6 @@
 openapi: 3.0.2
 info:
-  version: '6.6.39'
+  version: '6.6.40'
   title: The HIVE APIs
   contact:
     email: support@alviere.com
@@ -12216,6 +12216,10 @@ components:
               type: string
               description: For bank credits (e.g. payroll), the name of the origin bank.
               example: CHASE BANK
+            company_name:
+              type: string
+              description: For bank credits, the name of the company that sent the credit, such as the employer paying a payroll.
+              example: ACME CORPORATION
             is_payroll:
               type: boolean
               description: For bank credits, `true` if the transaction relates to payroll.
@@ -16497,6 +16501,10 @@ components:
               type: string
               description: For bank credits (e.g. payroll), the name of the origin bank.
               example: CHASE BANK
+            company_name:
+              type: string
+              description: For bank credits, the name of the company that sent the credit, such as the employer paying a payroll.
+              example: ACME CORPORATION
             is_payroll:
               type: boolean
               description: For bank credits, `true` if the transaction relates to payroll.
@@ -16883,6 +16891,10 @@ components:
               type: string
               description: For bank credits (e.g. payroll), the name of the origin bank.
               example: CHASE BANK
+            company_name:
+              type: string
+              description: For bank credits, the name of the company that sent the credit, such as the employer paying a payroll.
+              example: ACME CORPORATION
             is_payroll:
               type: boolean
               description: For bank credits, `true` if the transaction relates to payroll.
