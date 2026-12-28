@@ -1,6 +1,6 @@
 openapi: 3.0.2
 info:
-  version: '6.6.41'
+  version: '6.6.42'
   title: The HIVE APIs
   contact:
     email: support@alviere.com
@@ -7959,6 +7959,7 @@ paths:
               - DENIED_AUTHORIZATION
               - CARD_REPLACEMENT
               - CARD_CREATED
+              - CARD_EXPIRING
           description: Filter activities by type
         - name: entity_uuid
           in: query
@@ -10720,7 +10721,7 @@ x-webhooks:
       operationId: webhook-activity
       description: |
         Fired for cardholder activity events — card created, card replaced,
-        authorization denied, payroll deposit switch, and other notable
+        card expiring, authorization denied, payroll deposit switch, and other notable
         side-effects that don't fit a transaction. `event_type` is `ACTIVITY`.
       parameters:
         - $ref: '#/components/parameters/webhook-id-header'
@@ -12370,6 +12371,7 @@ components:
             - DENIED_AUTHORIZATION
             - CARD_REPLACEMENT
             - CARD_CREATED
+            - CARD_EXPIRING
           description: Type of activity event
         type_details:
           type: object
@@ -12381,6 +12383,8 @@ components:
               $ref: '#/components/schemas/card-replacement-details'
             card_created_details:
               $ref: '#/components/schemas/card-created-details'
+            card_expiring_details:
+              $ref: '#/components/schemas/card-expiring-details'
         created_at:
           type: string
           format: date-time
@@ -12485,6 +12489,21 @@ components:
           type: string
           description: The product ID assigned by Alviere when the card issuance service was set up
           example: virtual-debit-card
+    card-expiring-details:
+      type: object
+      description: |
+        Details of a card in its expiry month. A card expires on the last day of the month in `card_expiration`.
+
+        The activity is created once per expiry month, from the 1st of the month. A card issued, or whose expiry changes, during its expiry month gets it the same or next day, unless it expires first. Cards in `CANCELED`, `LOST_STOLEN`, `RETURNED_MAIL`, `EXPIRED` or `FAILED` status don't get one.
+      properties:
+        card_uuid:
+          type: string
+          format: uuid
+          description: UUID of the card that is expiring
+        card_expiration:
+          type: string
+          description: The card's expiration date, in `MM/YY` format
+          example: 03/27
     service-fee-transaction:
       title: Service fee rule
       type: object
